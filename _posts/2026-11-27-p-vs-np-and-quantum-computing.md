@@ -7,7 +7,7 @@ summary: "My take on one of the most influential Millennium Prize problems, and 
 
 **Public bet:** In the next few months, one of the frontier labs will solve **P vs NP**. In fact, I wouldn’t be surprised if they are currently holding back a major cryptography breakthrough. Although I’m not much of a gambler, I was keen to put some money on a prediction market to solidify my beliefs (UK restrictions didn’t allow me).
 
-{% include figure.html src="/assets/img/polymarket-p-vs-np.jpg" alt="Polymarket bet card for AI solving P versus NP in 2026 showing Yes at 7.5 cents, $100 to win $1,211.21, and a restricted region notice" caption="Polymarket odds on AI solving P vs NP in 2026, taken on 27-11-26." compact=true %}
+{% include figure.html src="/assets/img/polymarket-p-vs-np.jpg" alt="Polymarket bet card for AI solving P versus NP in 2026 showing Yes at 7.5 cents, $100 to win $1,211.21, and a restricted region notice" caption="Polymarket odds on AI solving P vs NP in 2026, taken on 25-11-26." compact=true %}
 
 There is a lot to say about this, but I want to focus on the impact this proof will have on quantum computing.
 
