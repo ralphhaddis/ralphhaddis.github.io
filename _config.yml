@@ -1,0 +1,38 @@
+title: "Ralph Haddis"
+description: "Personal website and writing of Ralph Haddis."
+baseurl: ""
+url: "https://ralphhaddis.github.io" # Update to match your GitHub username or custom domain
+
+author:
+  name: "Ralph Haddis"
+  bio: "Maths & Physics at Bath · Former IBM Consulting."
+  location: "Bath, UK"
+  portrait: "/assets/img/portrait.jpg"
+  linkedin: "https://www.linkedin.com/in/ralph-haddis-376983342/"
+  github: "https://github.com/ralphhaddis"
+  email_user: "ralphieal86"
+  email_domain: "gmail.com"
+
+permalink: /writing/:year/:month/:day/:title/
+
+markdown: kramdown
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+  footnote_backlink: "&#8617;&#xfe0e;"
+
+plugins:
+  - jekyll-feed
+  - jekyll-sitemap
+  - jekyll-seo-tag
+
+exclude:
+  - _preview
+  - IMG_3917.jpeg
+  - cv_current.docx
+  - Gemfile
+  - Gemfile.lock
+  - README.md
+  - vendor
+  - .gitignore
+  - .DS_Store

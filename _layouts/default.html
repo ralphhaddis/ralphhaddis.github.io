@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests;">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>{% if page.title %}{{ page.title }} — {{ site.title }}{% else %}{{ site.title }}{% endif %}</title>
+  {% seo title=false %}
+  {% feed_meta %}
+  <script src="{{ '/assets/js/theme-init.js' | relative_url }}"></script>
+  <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
+</head>
+<body class="layout-{{ page.layout | default: 'default' }}">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  {% if page.use_rail %}
+  <div class="site-shell">
+    <aside class="site-rail">
+      <header class="rail-header">
+        {% if site.author.portrait %}
+        <figure class="portrait-frame">
+          <img
+            src="{{ site.author.portrait | relative_url }}"
+            alt="Portrait of {{ site.author.name }}"
+            width="104"
+            height="120"
+            class="portrait-img">
+        </figure>
+        {% endif %}
+        <h1 class="site-name"><a href="{{ '/' | relative_url }}">{{ site.author.name }}</a></h1>
+        <p class="site-bio">{{ site.author.bio }}</p>
+        {% if site.author.location %}
+        <p class="site-location">{{ site.author.location }}</p>
+        {% endif %}
+      </header>
+
+      <nav class="rail-nav" aria-label="Main">
+        <ul>
+          <li><a href="{{ '/' | relative_url }}"{% if page.url == '/' %} aria-current="page"{% endif %}>Home</a></li>
+          <li><a href="{{ '/writing/' | relative_url }}"{% if page.url == '/writing/' %} aria-current="page"{% endif %}>Writing</a></li>
+          <li><a href="{{ '/cv/' | relative_url }}"{% if page.url == '/cv/' %} aria-current="page"{% endif %}>CV</a></li>
+          <li><a href="{{ site.author.linkedin }}" target="_blank" rel="noopener noreferrer" class="nav-linkedin"><svg class="nav-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M3.5 5.5H1.2v8.3h2.3V5.5zM2.35 1.8a1.35 1.35 0 1 0 0 2.7 1.35 1.35 0 0 0 0-2.7zM14.8 9.1c0-2.5-1.3-3.8-3.2-3.8-1.4 0-2.1.8-2.5 1.4V5.5H6.9v8.3h2.3V9.5c0-1.1.4-2 1.6-2 1.1 0 1.7.8 1.7 2v4.3h2.3V9.1z"/></svg>LinkedIn <span class="ext" aria-hidden="true">&#8599;</span></a></li>
+          <li><a href="{{ site.author.github }}" target="_blank" rel="noopener noreferrer">GitHub <span class="ext" aria-hidden="true">&#8599;</span></a></li>
+          <li>
+            <button
+              type="button"
+              class="link-button copy-email"
+              data-u="{{ site.author.email_user }}"
+              data-d="{{ site.author.email_domain }}"
+              aria-label="Copy email address">
+              <span class="copy-label">Email</span>
+            </button>
+            <noscript><span class="noscript-email">{{ site.author.email_user }} [at] {{ site.author.email_domain }}</span></noscript>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="rail-controls">
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="Toggle color theme">
+          <span class="theme-toggle-label">Theme</span>
+        </button>
+      </div>
+    </aside>
+
+    <main id="main-content" class="site-main" tabindex="-1">
+      {{ content }}
+      <footer class="site-footer">
+        <p>Set in Newsreader &amp; Inter &middot; Built with Jekyll &middot; <a href="{{ '/feed.xml' | relative_url }}">RSS</a></p>
+      </footer>
+    </main>
+  </div>
+  {% else %}
+  <div class="page-shell">
+    <header class="top-bar">
+      <a class="back-home" href="{{ '/' | relative_url }}">&larr; {{ site.author.name }}</a>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="Toggle color theme">
+        <span class="theme-toggle-label">Theme</span>
+      </button>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      {{ content }}
+    </main>
+
+    <footer class="site-footer">
+      <p>Set in Newsreader &amp; Inter &middot; Built with Jekyll &middot; <a href="{{ '/feed.xml' | relative_url }}">RSS</a></p>
+    </footer>
+  </div>
+  {% endif %}
+
+  <span class="sr-only" id="live-status" role="status" aria-live="polite"></span>
+
+  <script src="{{ '/assets/js/site.js' | relative_url }}" defer></script>
+  {% if page.layout == 'post' %}
+  <script src="{{ '/assets/js/sidenotes.js' | relative_url }}" defer></script>
+  {% endif %}
+</body>
+</html>

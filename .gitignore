@@ -1,0 +1,9 @@
+_site/
+_preview/
+IMG_3917.jpeg
+cv_current.docx
+.sass-cache/
+.jekyll-cache/
+.jekyll-metadata
+vendor/
+.DS_Store
