@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Simulating Window Smoke: 3D Fluid Dynamics in an Evening"
-date: 2026-11-27 17:45:00 +0000
+date: 2026-11-27 17:30:00 +0000
 summary: "Combining a computational physics module with AI to build a real-time 3D Navier–Stokes smoke simulation in C."
 math: true
 ---
