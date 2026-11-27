@@ -19,7 +19,7 @@
     }
   }
 
-  function getBox(el) {
+  function measureBox(el) {
     var nr = nav.getBoundingClientRect();
     var er = el.getBoundingClientRect();
     return {
@@ -27,196 +27,221 @@
       top: er.top - nr.top,
       right: er.right - nr.left,
       bottom: er.bottom - nr.top,
-      width: er.width,
-      height: er.height
+      width: Math.max(8, er.width),
+      height: Math.max(8, er.height)
     };
   }
 
-  // Dual-spring edge model for fluid droplet stretching and settling
-  var edges = {
-    left: { p: 0, v: 0, target: 0, k: 250, c: 21 },
-    right: { p: 0, v: 0, target: 0, k: 250, c: 21 },
-    top: { p: 0, v: 0, target: 0, k: 250, c: 21 },
-    bottom: { p: 0, v: 0, target: 0, k: 250, c: 21 }
-  };
-  var edgeKeys = ['left', 'right', 'top', 'bottom'];
-  var targetW = 0;
-  var targetH = 0;
-  var rafId = 0;
-  var lastTime = 0;
-  var activeLink = nav.querySelector('a[aria-current="page"]') || links[0];
+  // Cached link geometry so clicks never trigger synchronous layout flushes
+  var boxMap = new Map();
+  function refreshBoxes() {
+    boxMap.clear();
+    links.forEach(function (link) {
+      boxMap.set(link, measureBox(link));
+    });
+  }
 
-  function render(x, y, w, h, radius) {
-    pill.style.transform = 'translate3d(' + x.toFixed(2) + 'px, ' + y.toFixed(2) + 'px, 0)';
-    pill.style.width = w.toFixed(2) + 'px';
-    pill.style.height = h.toFixed(2) + 'px';
-    pill.style.borderRadius = radius.toFixed(2) + 'px';
+  function getBox(el) {
+    return boxMap.get(el) || measureBox(el);
+  }
+
+  var activeLink = nav.querySelector('a[aria-current="page"]') || links[0];
+  var currentBox = null;
+  var activeAnim = null;
+
+  function applyRestBox(box) {
+    currentBox = box;
+    pill.style.width = box.width.toFixed(2) + 'px';
+    pill.style.height = box.height.toFixed(2) + 'px';
+    pill.style.transform = 'translate3d(' + box.left.toFixed(2) + 'px, ' + box.top.toFixed(2) + 'px, 0) scale(1, 1)';
   }
 
   function snapTo(el) {
     if (!el) return;
-    if (rafId) {
-      cancelAnimationFrame(rafId);
-      rafId = 0;
+    if (activeAnim) {
+      activeAnim.cancel();
+      activeAnim = null;
     }
-    var box = getBox(el);
-    targetW = box.width;
-    targetH = box.height;
-    edgeKeys.forEach(function (k) {
-      edges[k].p = box[k];
-      edges[k].target = box[k];
-      edges[k].v = 0;
-    });
-    render(box.left, box.top, box.width, box.height, 8);
+    applyRestBox(getBox(el));
   }
 
-  function step(now) {
-    var dt = lastTime ? Math.min(0.032, (now - lastTime) / 1000) : 0.016;
-    lastTime = now;
-
-    // 2 sub-steps keep spring integration stable across 60Hz and 120Hz displays
-    var subDt = dt / 2;
-    for (var s = 0; s < 2; s++) {
-      for (var i = 0; i < edgeKeys.length; i++) {
-        var edge = edges[edgeKeys[i]];
-        var force = (edge.target - edge.p) * edge.k - edge.v * edge.c;
-        edge.v += force * subDt;
-        edge.p += edge.v * subDt;
-      }
-    }
-
-    var settled = true;
-    for (var j = 0; j < edgeKeys.length; j++) {
-      var e = edges[edgeKeys[j]];
-      if (Math.abs(e.target - e.p) >= 0.15 || Math.abs(e.v) >= 0.5) {
-        settled = false;
-        break;
-      }
-    }
-
-    if (settled) {
-      edgeKeys.forEach(function (k) {
-        edges[k].p = edges[k].target;
-        edges[k].v = 0;
-      });
-      render(
-        edges.left.p,
-        edges.top.p,
-        Math.max(8, edges.right.p - edges.left.p),
-        Math.max(8, edges.bottom.p - edges.top.p),
-        8
-      );
-      rafId = 0;
-      return;
-    }
-
-    var w = Math.max(8, edges.right.p - edges.left.p);
-    var h = Math.max(8, edges.bottom.p - edges.top.p);
-    var excessY = Math.max(0, h - targetH);
-    var excessX = Math.max(0, w - targetW);
-
-    // Subtle volume-conserving droplet pinch & corner rounding during flight
-    var pinchX = Math.min(w * 0.24, excessY * 0.28);
-    var pinchY = Math.min(h * 0.24, excessX * 0.28);
-    var renderX = edges.left.p + pinchX * 0.5;
-    var renderY = edges.top.p + pinchY * 0.5;
-    var renderW = Math.max(8, w - pinchX);
-    var renderH = Math.max(8, h - pinchY);
-    var radius = Math.min(20, 8 + Math.max(excessY, excessX) * 0.32);
-
-    render(renderX, renderY, renderW, renderH, radius);
-    rafId = requestAnimationFrame(step);
-  }
-
-  function animateTo(el) {
-    if (!el) return;
-    if (prefersReducedMotion()) {
-      snapTo(el);
-      return;
-    }
-
-    var box = getBox(el);
-    var dy = box.top - edges.top.p;
-    var dx = box.left - edges.left.p;
+  // Pre-sample dual-spring liquid droplet trajectory into GPU transform-only keyframes
+  function sampleLiquidKeyframes(from, to) {
+    var dy = to.top - from.top;
+    var dx = to.left - from.left;
     var vertical = Math.abs(dy) >= Math.abs(dx);
-
-    targetW = box.width;
-    targetH = box.height;
-    edgeKeys.forEach(function (k) {
-      edges[k].target = box[k];
-    });
 
     var leadK = 340, leadC = 22;
     var trailK = 190, trailC = 20;
     var crossK = 250, crossC = 21;
 
+    var edges = {
+      left: { p: from.left, v: 0, target: to.left, k: crossK, c: crossC },
+      right: { p: from.right, v: 0, target: to.right, k: crossK, c: crossC },
+      top: { p: from.top, v: 0, target: to.top, k: crossK, c: crossC },
+      bottom: { p: from.bottom, v: 0, target: to.bottom, k: crossK, c: crossC }
+    };
+
     if (vertical) {
-      edges.left.k = crossK;
-      edges.left.c = crossC;
-      edges.right.k = crossK;
-      edges.right.c = crossC;
       if (dy >= 0) {
-        edges.bottom.k = leadK;
-        edges.bottom.c = leadC;
-        edges.top.k = trailK;
-        edges.top.c = trailC;
+        edges.bottom.k = leadK; edges.bottom.c = leadC;
+        edges.top.k = trailK; edges.top.c = trailC;
       } else {
-        edges.top.k = leadK;
-        edges.top.c = leadC;
-        edges.bottom.k = trailK;
-        edges.bottom.c = trailC;
+        edges.top.k = leadK; edges.top.c = leadC;
+        edges.bottom.k = trailK; edges.bottom.c = trailC;
       }
     } else {
-      edges.top.k = crossK;
-      edges.top.c = crossC;
-      edges.bottom.k = crossK;
-      edges.bottom.c = crossC;
       if (dx >= 0) {
-        edges.right.k = leadK;
-        edges.right.c = leadC;
-        edges.left.k = trailK;
-        edges.left.c = trailC;
+        edges.right.k = leadK; edges.right.c = leadC;
+        edges.left.k = trailK; edges.left.c = trailC;
       } else {
-        edges.left.k = leadK;
-        edges.left.c = leadC;
-        edges.right.k = trailK;
-        edges.right.c = trailC;
+        edges.left.k = leadK; edges.left.c = leadC;
+        edges.right.k = trailK; edges.right.c = trailC;
       }
     }
 
-    if (!rafId) {
-      lastTime = performance.now();
-      rafId = requestAnimationFrame(step);
+    var edgeKeys = ['left', 'right', 'top', 'bottom'];
+    var dt = 1 / 120;
+    var maxSubSteps = 58; // 483ms max
+    var keyframes = [];
+    var invW = 1 / to.width;
+    var invH = 1 / to.height;
+
+    function pushFrame(rx, ry, rw, rh) {
+      keyframes.push({
+        transform: 'translate3d(' + rx.toFixed(2) + 'px, ' + ry.toFixed(2) + 'px, 0) scale(' + (rw * invW).toFixed(4) + ', ' + (rh * invH).toFixed(4) + ')'
+      });
     }
+
+    pushFrame(from.left, from.top, from.width, from.height);
+
+    var stepsTaken = 0;
+    for (var step = 1; step <= maxSubSteps; step++) {
+      for (var i = 0; i < 4; i++) {
+        var e = edges[edgeKeys[i]];
+        var force = (e.target - e.p) * e.k - e.v * e.c;
+        e.v += force * dt;
+        e.p += e.v * dt;
+      }
+      stepsTaken = step;
+
+      var settled = true;
+      for (var j = 0; j < 4; j++) {
+        var edge = edges[edgeKeys[j]];
+        if (Math.abs(edge.target - edge.p) >= 0.2 || Math.abs(edge.v) >= 1.2) {
+          settled = false;
+          break;
+        }
+      }
+
+      if (settled) break;
+
+      if (step % 2 === 0) {
+        var w = Math.max(8, edges.right.p - edges.left.p);
+        var h = Math.max(8, edges.bottom.p - edges.top.p);
+        var excessY = Math.max(0, h - to.height);
+        var excessX = Math.max(0, w - to.width);
+        var pinchX = Math.min(w * 0.24, excessY * 0.28);
+        var pinchY = Math.min(h * 0.24, excessX * 0.28);
+
+        pushFrame(
+          edges.left.p + pinchX * 0.5,
+          edges.top.p + pinchY * 0.5,
+          Math.max(8, w - pinchX),
+          Math.max(8, h - pinchY)
+        );
+      }
+    }
+
+    keyframes.push({
+      transform: 'translate3d(' + to.left.toFixed(2) + 'px, ' + to.top.toFixed(2) + 'px, 0) scale(1, 1)'
+    });
+
+    return {
+      keyframes: keyframes,
+      duration: Math.max(220, Math.round((stepsTaken / 120) * 1000))
+    };
   }
 
-  // Initial placement before revealing JS pill so there is zero flash
+  function animateTo(el) {
+    if (!el) return;
+    var to = getBox(el);
+
+    if (prefersReducedMotion() || typeof pill.animate !== 'function') {
+      snapTo(el);
+      return;
+    }
+
+    var from;
+    if (activeAnim && activeAnim.playState === 'running') {
+      from = measureBox(pill);
+      activeAnim.cancel();
+      activeAnim = null;
+    } else {
+      from = currentBox || getBox(activeLink);
+    }
+
+    applyRestBox(to);
+
+    if (Math.abs(to.left - from.left) < 0.5 && Math.abs(to.top - from.top) < 0.5 && Math.abs(to.width - from.width) < 0.5) {
+      return;
+    }
+
+    var sampled = sampleLiquidKeyframes(from, to);
+    var anim = pill.animate(sampled.keyframes, {
+      duration: sampled.duration,
+      easing: 'linear'
+    });
+    activeAnim = anim;
+    anim.onfinish = function () {
+      if (activeAnim === anim) activeAnim = null;
+    };
+    anim.oncancel = function () {
+      if (activeAnim === anim) activeAnim = null;
+    };
+  }
+
+  // Initial placement before revealing pill so there is zero flash
+  refreshBoxes();
   snapTo(activeLink);
   document.documentElement.classList.add('has-liquid-pill');
 
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(function () {
-      if (!rafId) snapTo(activeLink);
+      refreshBoxes();
+      if (!activeAnim) snapTo(activeLink);
     });
   }
 
   if (window.ResizeObserver) {
     var ro = new ResizeObserver(function () {
-      if (!rafId) snapTo(activeLink);
+      refreshBoxes();
+      if (!activeAnim) snapTo(activeLink);
     });
     ro.observe(nav);
   } else {
     window.addEventListener('resize', function () {
-      if (!rafId) snapTo(activeLink);
+      refreshBoxes();
+      if (!activeAnim) snapTo(activeLink);
     });
   }
 
-  // Prefetched same-origin PJAX page swap
+  // Prefetched same-origin PJAX page swap using pre-parsed DocumentFragments
   var cache = new Map();
   var inflight = new Map();
-  var currentPath = normalizePath(window.location.href);
-  cache.set(currentPath, {
-    html: main.innerHTML,
+
+  function cloneChildrenToFragment(container) {
+    var frag = document.createDocumentFragment();
+    var child = container.firstChild;
+    while (child) {
+      frag.appendChild(document.importNode(child, true));
+      child = child.nextSibling;
+    }
+    return frag;
+  }
+
+  cache.set(normalizePath(window.location.href), {
+    fragment: cloneChildrenToFragment(main),
     title: document.title
   });
 
@@ -225,7 +250,7 @@
     var nextMain = doc.getElementById('main-content');
     if (!nextMain) return null;
     return {
-      html: nextMain.innerHTML,
+      fragment: cloneChildrenToFragment(nextMain),
       title: doc.title || document.title
     };
   }
@@ -255,6 +280,25 @@
     inflight.set(path, req);
     return req;
   }
+
+  // Eagerly prefetch & pre-parse remaining rail pages during browser idle time
+  function scheduleIdlePrefetch() {
+    if (navigator.connection && navigator.connection.saveData) return;
+    var run = function () {
+      links.forEach(function (link) {
+        var path = normalizePath(link.href);
+        if (!cache.has(path)) {
+          prefetch(path).catch(function () {});
+        }
+      });
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(run, { timeout: 1500 });
+    } else {
+      setTimeout(run, 350);
+    }
+  }
+  scheduleIdlePrefetch();
 
   function setActiveLink(nextLink) {
     links.forEach(function (link) {
@@ -304,7 +348,7 @@
         if (seq !== navSeq) return;
         var data = results[0];
 
-        main.innerHTML = data.html;
+        main.replaceChildren(data.fragment.cloneNode(true));
         document.title = data.title;
 
         if (pushHistory) {
@@ -336,16 +380,6 @@
     if (a.origin !== window.location.origin) return null;
     return findLinkForPath(normalizePath(a.href)) ? a : null;
   }
-
-  document.addEventListener('pointerover', function (e) {
-    var a = getRailAnchor(e.target);
-    if (a) prefetch(a.href).catch(function () {});
-  });
-
-  document.addEventListener('focusin', function (e) {
-    var a = getRailAnchor(e.target);
-    if (a) prefetch(a.href).catch(function () {});
-  });
 
   document.addEventListener('click', function (e) {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {

@@ -194,6 +194,7 @@ a:hover {
 }
 
 .site-main {
+  contain: layout style;
   transition: opacity 150ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -290,14 +291,15 @@ a:hover {
   top: 0;
   left: 0;
   z-index: 0;
+  transform-origin: 0 0;
   border-radius: 8px;
   background: var(--pill-bg);
   border: 1px solid var(--pill-border);
   box-shadow: var(--pill-shadow);
   pointer-events: none;
   opacity: 0;
-  contain: layout style;
-  will-change: transform, width, height, border-radius;
+  contain: layout style paint;
+  will-change: transform;
 }
 
 html.has-liquid-pill .nav-pill {
@@ -312,7 +314,6 @@ html:not(.has-liquid-pill) .rail-nav a[aria-current="page"] {
 
 .rail-nav a[aria-current="page"] {
   color: var(--ink);
-  font-weight: 500;
 }
 
 .rail-nav a:not([aria-current="page"]):hover,
