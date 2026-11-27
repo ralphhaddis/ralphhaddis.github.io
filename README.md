@@ -39,3 +39,20 @@ Or use the built-in captioned figure include (set `diagram=true` to keep light-b
 ```liquid
 {% include figure.html src="/assets/img/pipeline-diagram.svg" alt="Diagram description" caption="Figure 1: Caption text." diagram=true %}
 ```
+
+### Writing LaTeX Math
+
+To enable self-hosted KaTeX on a post, add `math: true` to its front matter:
+
+```yaml
+---
+layout: post
+title: "Your Math Post"
+date: 2026-12-01
+math: true
+---
+```
+
+Use `$ ... $` or `\\( ... \\)` for inline math, and `$$ ... $$` or `\\[ ... \\]` for display equations.
+
+> **Note:** Inside single `$ ... $`, Kramdown parses paired underscores (`a_1 + a_2`) as italics unless escaped (`a\_1 + a\_2`) or wrapped in `\\( ... \\)`.

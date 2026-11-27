@@ -691,6 +691,17 @@ html:not(.has-liquid-pill) .rail-nav a[aria-current="page"] {
   padding: 0;
 }
 
+.prose .katex {
+  font-size: 1.04em;
+}
+
+.prose .katex-display {
+  margin: 1.5rem 0;
+  padding: 0.25rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
 .prose hr {
   border: 0;
   border-top: 1px solid var(--border);

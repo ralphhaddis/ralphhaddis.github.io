@@ -20,6 +20,7 @@ kramdown:
   input: GFM
   syntax_highlighter: rouge
   footnote_backlink: "&#8617;&#xfe0e;"
+  math_engine: null
 
 plugins:
   - jekyll-feed

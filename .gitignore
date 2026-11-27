@@ -5,5 +5,5 @@ cv_current.docx
 .sass-cache/
 .jekyll-cache/
 .jekyll-metadata
-vendor/
+/vendor/
 .DS_Store
