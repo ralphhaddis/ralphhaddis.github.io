@@ -4,7 +4,7 @@ use_rail: true
 ---
 <section class="landing-intro" aria-label="Introduction">
   <p class="lead-statement">
-    Curious builder studying Maths &amp; Physics at Bath—turning hard problems into useful software.
+    Curious learner, figuring out how I best fit into a fast-changing world of technology.
   </p>
 
   <div class="intro-actions">

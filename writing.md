@@ -6,7 +6,7 @@ use_rail: true
 ---
 <section aria-labelledby="writing-heading">
   <h2 id="writing-heading" class="section-kicker">Writing</h2>
-  <p class="intro-body">Occasional essays, technical notes, and project write-ups.</p>
+  <p class="intro-body">Impromptu thoughts and ideas.</p>
 
   {% if site.posts.size > 0 %}
   <ul class="post-list">

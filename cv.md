@@ -7,7 +7,7 @@ use_rail: true
 <section class="prose" aria-labelledby="cv-heading">
   <div class="cv-top">
     <h2 id="cv-heading" class="section-kicker">CV</h2>
-    <a class="action-btn action-primary" href="{{ '/assets/cv.pdf' | relative_url }}" download>Download PDF &darr;</a>
+    <a class="cv-download" href="{{ '/assets/cv.pdf' | relative_url }}" download>Download PDF &darr;</a>
   </div>
 
   <h3>Experience</h3>
