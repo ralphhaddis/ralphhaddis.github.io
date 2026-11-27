@@ -13,14 +13,15 @@ use_rail: true
       <svg class="btn-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M3.5 5.5H1.2v8.3h2.3V5.5zM2.35 1.8a1.35 1.35 0 1 0 0 2.7 1.35 1.35 0 0 0 0-2.7zM14.8 9.1c0-2.5-1.3-3.8-3.2-3.8-1.4 0-2.1.8-2.5 1.4V5.5H6.9v8.3h2.3V9.5c0-1.1.4-2 1.6-2 1.1 0 1.7.8 1.7 2v4.3h2.3V9.1z"/></svg>
       LinkedIn <span class="ext" aria-hidden="true">&#8599;</span>
     </a>
-    <a class="action-link" href="{{ '/writing/' | relative_url }}">Writing &rarr;</a>
   </div>
 </section>
 
 <section class="landing-section" aria-labelledby="recent-writing-heading">
   <div class="section-header">
     <h2 id="recent-writing-heading" class="section-kicker">Recent Writing</h2>
+    {% if site.posts.size > 3 %}
     <a class="section-more" href="{{ '/writing/' | relative_url }}">All writing &rarr;</a>
+    {% endif %}
   </div>
 
   {% if site.posts.size > 0 %}
