@@ -5,6 +5,8 @@ date: 2026-11-27
 summary: "My take on one of the most influential Millennium Prize problems, and how it changes the field of quantum computing."
 ---
 
+{% include figure.html src="/assets/img/majorana-2.jpg" alt="Microsoft Majorana 2 topological quantum processing unit" caption="Microsoft’s Majorana 2 topological quantum processing unit." tint=true %}
+
 **Public bet:** In the next few months, one of the frontier labs will solve **P vs NP**. In fact, I wouldn’t be surprised if they are currently holding back a major cryptography breakthrough. Although I’m not much of a gambler, I was keen to put some money on a prediction market to solidify my beliefs (UK restrictions didn’t allow me).
 
 {% include figure.html src="/assets/img/polymarket-p-vs-np.jpg" alt="Polymarket bet card for AI solving P versus NP in 2026 showing Yes at 7.5 cents, $100 to win $1,211.21, and a restricted region notice" caption="Polymarket odds on AI solving P vs NP in 2026, taken on 25-11-26." compact=true %}
@@ -16,8 +18,6 @@ There is a lot to say about this, but I want to focus on the impact this proof w
 The general consensus among computer scientists and mathematicians is that **P &ne; NP**; in other words, just because an answer is easy for a classical computer to check (NP) doesn’t mean it is easy to find (P). Systems like RSA encryption depend on this—it is the expected outcome. Proving it wouldn’t guarantee RSA is safe forever, but in this case we have no immediate security threat.
 
 It would also confirm that classical computers have real limits, leaving a lot of important problems out of reach. This is where quantum computing comes in. There is a growing list of problems that quantum computers can solve quickly (known as the **BQP** class) where classical machines struggle. These range from factorising large numbers (sitting in the intersection between NP and BQP) to simulating quantum systems for chemistry and drug discovery. If P &ne; NP, we will see a growing dependence on these machines to tackle the problems classical computers can’t.
-
-{% include figure.html src="/assets/img/majorana-2.jpg" alt="Microsoft Majorana 2 topological quantum processing unit" caption="Microsoft’s Majorana 2 topological quantum processing unit." tint=true %}
 
 ## If P = NP
 
