@@ -328,25 +328,38 @@
       });
   }
 
-  links.forEach(function (link) {
-    link.addEventListener('pointerenter', function () {
-      prefetch(link.href).catch(function () {});
-    });
-    link.addEventListener('focus', function () {
-      prefetch(link.href).catch(function () {});
-    });
-    link.addEventListener('click', function (e) {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
-        return;
-      }
-      var targetPath = normalizePath(link.href);
-      if (targetPath === normalizePath(window.location.href)) {
-        e.preventDefault();
-        return;
-      }
+  function getRailAnchor(target) {
+    var a = target && target.closest ? target.closest('a[href]') : null;
+    if (!a) return null;
+    if (a.target && a.target !== '_self') return null;
+    if (a.hasAttribute('download')) return null;
+    if (a.origin !== window.location.origin) return null;
+    return findLinkForPath(normalizePath(a.href)) ? a : null;
+  }
+
+  document.addEventListener('pointerover', function (e) {
+    var a = getRailAnchor(e.target);
+    if (a) prefetch(a.href).catch(function () {});
+  });
+
+  document.addEventListener('focusin', function (e) {
+    var a = getRailAnchor(e.target);
+    if (a) prefetch(a.href).catch(function () {});
+  });
+
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+      return;
+    }
+    var a = getRailAnchor(e.target);
+    if (!a) return;
+    var targetPath = normalizePath(a.href);
+    if (targetPath === normalizePath(window.location.href)) {
       e.preventDefault();
-      navigateTo(link.href, true);
-    });
+      return;
+    }
+    e.preventDefault();
+    navigateTo(a.href, true);
   });
 
   window.addEventListener('popstate', function () {
