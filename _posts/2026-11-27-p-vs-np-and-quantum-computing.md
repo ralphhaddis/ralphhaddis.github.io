@@ -17,7 +17,7 @@ The general consensus among computer scientists and mathematicians is that **P &
 
 It would also confirm that classical computers have real limits, leaving a lot of important problems out of reach. This is where quantum computing comes in. There is a growing list of problems that quantum computers can solve quickly (known as the **BQP** class) where classical machines struggle. These range from factorising large numbers (sitting in the intersection between NP and BQP) to simulating quantum systems for chemistry and drug discovery. If P &ne; NP, we will see a growing dependence on these machines to tackle the problems classical computers can’t.
 
-{% include figure.html src="/assets/img/majorana-2.jpg" alt="Microsoft Majorana 2 topological quantum processing unit" caption="Microsoft’s Majorana 2 topological quantum processing unit." %}
+{% include figure.html src="/assets/img/majorana-2.jpg" alt="Microsoft Majorana 2 topological quantum processing unit" caption="Microsoft’s Majorana 2 topological quantum processing unit." tint=true %}
 
 ## If P = NP
 

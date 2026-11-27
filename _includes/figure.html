@@ -2,7 +2,8 @@
   <img
     src="{{ include.src | relative_url }}"
     alt="{{ include.alt | escape }}"
-    loading="lazy"
+    loading="{% if include.tint %}eager{% else %}lazy{% endif %}"
+    {% if include.tint %}data-tint="true"{% endif %}
     {% if include.width %}width="{{ include.width }}"{% endif %}
     {% if include.height %}height="{{ include.height }}"{% endif %}>
   {% if include.caption %}

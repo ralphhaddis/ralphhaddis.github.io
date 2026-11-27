@@ -82,6 +82,39 @@ body {
   background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg) 420px, var(--bg) 100%);
 }
 
+html.has-post-tint body.layout-post {
+  border-top-color: rgb(var(--post-tint-r), var(--post-tint-g), var(--post-tint-b));
+  background: linear-gradient(
+    180deg,
+    rgba(var(--post-tint-r), var(--post-tint-g), var(--post-tint-b), 0.13) 0%,
+    rgba(var(--post-tint-r), var(--post-tint-g), var(--post-tint-b), 0.05) 260px,
+    var(--bg) 560px,
+    var(--bg) 100%
+  );
+}
+
+@media (prefers-color-scheme: dark) {
+  html.has-post-tint:not([data-theme="light"]) body.layout-post {
+    background: linear-gradient(
+      180deg,
+      rgba(var(--post-tint-r), var(--post-tint-g), var(--post-tint-b), 0.16) 0%,
+      rgba(var(--post-tint-r), var(--post-tint-g), var(--post-tint-b), 0.06) 280px,
+      var(--bg) 580px,
+      var(--bg) 100%
+    );
+  }
+}
+
+html.has-post-tint[data-theme="dark"] body.layout-post {
+  background: linear-gradient(
+    180deg,
+    rgba(var(--post-tint-r), var(--post-tint-g), var(--post-tint-b), 0.16) 0%,
+    rgba(var(--post-tint-r), var(--post-tint-g), var(--post-tint-b), 0.06) 280px,
+    var(--bg) 580px,
+    var(--bg) 100%
+  );
+}
+
 ::selection {
   background: var(--accent-subtle);
   color: var(--ink);
@@ -626,7 +659,7 @@ a:hover {
 }
 
 .prose-compact img {
-  max-width: 380px;
+  max-width: 260px;
 }
 
 .prose-figure figcaption {
