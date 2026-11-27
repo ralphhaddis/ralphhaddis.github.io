@@ -1,4 +1,4 @@
-<figure class="prose-figure{% if include.diagram %} prose-diagram{% endif %}">
+<figure class="prose-figure{% if include.diagram %} prose-diagram{% endif %}{% if include.compact %} prose-compact{% endif %}">
   <img
     src="{{ include.src | relative_url }}"
     alt="{{ include.alt | escape }}"

@@ -2,16 +2,10 @@
 layout: default
 use_rail: false
 ---
-{% assign words = content | number_of_words %}
-{% assign mins = words | divided_by: 220 %}
-{% if mins < 1 %}{% assign mins = 1 %}{% endif %}
-
 <article class="post">
   <header class="post-header">
     <p class="post-meta">
       <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%d %b %Y" }}</time>
-      <span aria-hidden="true">&middot;</span>
-      <span>{{ mins }} min read</span>
     </p>
     <h1 class="post-title">{{ page.title }}</h1>
     {% if page.summary %}
