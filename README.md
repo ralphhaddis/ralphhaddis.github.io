@@ -19,6 +19,7 @@ layout: post
 title: "Your Post Title"
 date: 2026-12-01
 summary: "Optional one-line summary shown on the home page."
+repo: "https://github.com/ralphhaddis/your-repo" # Optional: adds a GitHub repo button at the top of the post
 ---
 
 Your content here. Standard Markdown footnotes[^1] automatically render as margin sidenotes on desktop.

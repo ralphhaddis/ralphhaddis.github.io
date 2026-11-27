@@ -1,12 +1,13 @@
 ---
 layout: post
-title: "Simulating Window Smoke: 3D Fluid Dynamics in an Evening"
+title: "A 3D fluid dynamics simulation in an evening"
 date: 2026-11-27 17:30:00 +0000
 summary: "Combining a computational physics module with AI to build a real-time 3D Navier–Stokes smoke simulation in C."
 math: true
+repo: "https://github.com/ralphhaddis/smoke-window-sim"
 ---
 
-{% include figure.html src="/assets/img/smoke-window-sim.png" alt="3D smoke plume flowing through a window with airflow cross-sections and velocity arrows" caption="Real-time 3D smoke simulation and airflow cross-sections from smoke-window-sim." tint=true %}
+{% include figure.html src="/assets/img/smoke-window-sim.png" alt="3D smoke plume flowing through a window with airflow cross-sections and velocity arrows" caption="A screenshot of the web-UI for the simulator" tint=true %}
 
 Watching smoke flow into and out of a window got me thinking about how fluids behave in this situation. I am taking a computational physics module at university, learning the fundamentals of turning differential equations into simulations, so I thought it would be interesting to combine what I am learning with AI to simulate the dynamics of the situation.
 
@@ -24,7 +25,7 @@ Here $\mathbf{u}$ is the air velocity, $\phi$ is the pressure term, $\nu\_{\math
 $$\frac{\partial q}{\partial t} + \nabla\cdot(\mathbf{u}q) = \nabla\cdot(D_q\nabla q) + s_q$$
 </div>
 
-To solve these numerically, the room and the air outside are split into a 3D grid of cubes. A two-stage Runge–Kutta method steps everything forward in time, while a 3D Poisson equation (sped up with multigrid) balances the pressure at every step so $\nabla \cdot \mathbf{u} = 0$ holds. The solver runs in C so it is fast enough to stream live into a 3D browser viewer on my laptop ([code on GitHub](https://github.com/ralphhaddis/smoke-window-sim)).
+To solve these numerically, the room and the air outside are split into a 3D grid of cubes. A two-stage Runge–Kutta method steps everything forward in time, while a 3D Poisson equation (sped up with multigrid) balances the pressure at every step so $\nabla \cdot \mathbf{u} = 0$ holds. The solver runs in C so it is fast enough to stream live into a 3D browser viewer on my laptop.
 
 ## Directing the Simulation
 
