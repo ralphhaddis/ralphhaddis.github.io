@@ -1,0 +1,39 @@
+{% if site.posts.size > 0 %}
+  {% assign pop_map = site.data.popularity %}
+  {% assign sortable_entries = "" | split: "" %}
+  {% for post in site.posts %}
+    {% assign views = 0 %}
+    {% if pop_map and pop_map[post.url] %}
+      {% assign views = pop_map[post.url] | plus: 0 %}
+    {% endif %}
+    {% assign views_str = views | plus: 1000000000 | append: "" | slice: 1, 9 %}
+    {% assign ts_num = post.date | date: "%s" | plus: 0 %}
+    {% assign ts_str = ts_num | plus: 1000000000000 | append: "" | slice: 1, 12 %}
+    {% capture entry %}{{ views_str }}|{{ ts_str }}|{{ post.url }}{% endcapture %}
+    {% assign sortable_entries = sortable_entries | push: entry %}
+  {% endfor %}
+  {% assign sorted_entries = sortable_entries | sort | reverse %}
+  <ul class="post-list">
+    {% for entry in sorted_entries %}
+      {% if include.limit and forloop.index > include.limit %}{% break %}{% endif %}
+      {% assign parts = entry | split: "|" %}
+      {% assign target_url = parts[2] %}
+      {% assign post = site.posts | where: "url", target_url | first %}
+      {% if post %}
+      <li class="post-item" data-rank-popular="{{ forloop.index0 }}" data-timestamp="{{ post.date | date: '%s' }}">
+        <a class="post-link" href="{{ post.url | relative_url }}">
+          <span class="post-item-title">{{ post.title }}</span>
+          <time class="post-item-date" datetime="{{ post.date | date_to_xmlschema }}">
+            {{ post.date | date: "%b %Y" }}
+          </time>
+          {% if post.summary %}
+          <p class="post-item-deck">{{ post.summary }}</p>
+          {% endif %}
+        </a>
+      </li>
+      {% endif %}
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="site-bio">Notes and essays coming soon.</p>
+{% endif %}

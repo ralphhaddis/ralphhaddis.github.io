@@ -16,31 +16,13 @@ use_rail: true
   </div>
 </section>
 
-<section class="landing-section" aria-labelledby="recent-writing-heading">
+<section class="landing-section" aria-labelledby="popular-writing-heading">
   <div class="section-header">
-    <h2 id="recent-writing-heading" class="section-kicker">Recent Writing</h2>
+    <h2 id="popular-writing-heading" class="section-kicker">Popular Writing</h2>
     {% if site.posts.size > 3 %}
     <a class="section-more" href="{{ '/writing/' | relative_url }}">All writing &rarr;</a>
     {% endif %}
   </div>
 
-  {% if site.posts.size > 0 %}
-  <ul class="post-list">
-    {% for post in site.posts limit:3 %}
-    <li class="post-item">
-      <a class="post-link" href="{{ post.url | relative_url }}">
-        <span class="post-item-title">{{ post.title }}</span>
-        <time class="post-item-date" datetime="{{ post.date | date_to_xmlschema }}">
-          {{ post.date | date: "%b %Y" }}
-        </time>
-        {% if post.summary %}
-        <p class="post-item-deck">{{ post.summary }}</p>
-        {% endif %}
-      </a>
-    </li>
-    {% endfor %}
-  </ul>
-  {% else %}
-  <p class="site-bio">Notes and essays coming soon.</p>
-  {% endif %}
+  {% include post-list.html limit=3 %}
 </section>

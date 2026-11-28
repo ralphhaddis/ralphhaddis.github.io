@@ -98,4 +98,31 @@
       }
     });
   });
+
+  // Delegated sort toggle for Writing page (survives PJAX swaps)
+  document.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('.sort-btn[data-sort]') : null;
+    if (!btn) return;
+    var mode = btn.getAttribute('data-sort');
+    var group = btn.closest('.sort-toggle');
+    var section = btn.closest('section');
+    var list = section && section.querySelector('.post-list');
+    if (!group || !list) return;
+
+    group.querySelectorAll('.sort-btn[data-sort]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b === btn));
+    });
+
+    var items = Array.prototype.slice.call(list.querySelectorAll('.post-item'));
+    items.sort(function (a, b) {
+      if (mode === 'recent') {
+        return Number(b.getAttribute('data-timestamp') || 0) - Number(a.getAttribute('data-timestamp') || 0);
+      }
+      return Number(a.getAttribute('data-rank-popular') || 0) - Number(b.getAttribute('data-rank-popular') || 0);
+    });
+    items.forEach(function (item) {
+      list.appendChild(item);
+    });
+    announce('Sorted writing by ' + mode);
+  });
 })();

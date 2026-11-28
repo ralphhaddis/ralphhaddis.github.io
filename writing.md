@@ -5,26 +5,14 @@ permalink: /writing/
 use_rail: true
 ---
 <section aria-labelledby="writing-heading">
-  <h2 id="writing-heading" class="section-kicker">Writing</h2>
+  <div class="writing-top">
+    <h2 id="writing-heading" class="section-kicker">Writing</h2>
+    <div class="sort-toggle" role="group" aria-label="Sort writing">
+      <button type="button" class="sort-btn" data-sort="popular" aria-pressed="true">Popular</button>
+      <button type="button" class="sort-btn" data-sort="recent" aria-pressed="false">Recent</button>
+    </div>
+  </div>
   <p class="intro-body">Impromptu thoughts and ideas.</p>
 
-  {% if site.posts.size > 0 %}
-  <ul class="post-list">
-    {% for post in site.posts %}
-    <li class="post-item">
-      <a class="post-link" href="{{ post.url | relative_url }}">
-        <span class="post-item-title">{{ post.title }}</span>
-        <time class="post-item-date" datetime="{{ post.date | date_to_xmlschema }}">
-          {{ post.date | date: "%b %Y" }}
-        </time>
-        {% if post.summary %}
-        <p class="post-item-deck">{{ post.summary }}</p>
-        {% endif %}
-      </a>
-    </li>
-    {% endfor %}
-  </ul>
-  {% else %}
-  <p class="site-bio">Notes and essays coming soon.</p>
-  {% endif %}
+  {% include post-list.html %}
 </section>

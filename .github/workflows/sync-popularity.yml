@@ -1,0 +1,125 @@
+name: Sync Post Popularity from Umami
+
+on:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-popularity:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout site repository
+        uses: actions/checkout@v4
+
+      - name: Fetch Umami post views and write _data/popularity.yml
+        env:
+          UMAMI_SHARE_ID: ${{ secrets.UMAMI_SHARE_ID }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import time
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+
+          share_raw = (os.environ.get("UMAMI_SHARE_ID") or "").strip()
+          if not share_raw:
+              raise SystemExit("UMAMI_SHARE_ID secret is not set")
+
+          UA = (
+              "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+              "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+          )
+
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+
+          def extract_share_id(raw):
+              if raw.startswith(("http://", "https://")):
+                  parts = [p for p in urllib.parse.urlparse(raw).path.split("/") if p]
+                  if "share" in parts:
+                      idx = parts.index("share")
+                      if idx + 1 < len(parts):
+                          return parts[idx + 1]
+              return raw.strip("/").split("/")[0]
+
+          def resolve_api_base(share_id):
+              probe = f"https://cloud.umami.is/share/{share_id}"
+              opener = urllib.request.build_opener(NoRedirect())
+              req = urllib.request.Request(probe, headers={"User-Agent": UA}, method="HEAD")
+              try:
+                  opener.open(req, timeout=10)
+              except urllib.error.HTTPError as exc:
+                  loc = exc.headers.get("Location") if exc.headers else None
+                  if loc and "/share/" in loc:
+                      resolved = urllib.parse.urljoin(probe, loc)
+                      parsed = urllib.parse.urlparse(resolved)
+                      prefix = parsed.path.split("/share/", 1)[0].rstrip("/")
+                      return f"{parsed.scheme}://{parsed.netloc}{prefix}/api"
+              return "https://cloud.umami.is/api"
+
+          def get_json(url, headers=None):
+              hdrs = {"Accept": "application/json", "User-Agent": UA}
+              if headers:
+                  hdrs.update(headers)
+              req = urllib.request.Request(url, headers=hdrs, method="GET")
+              with urllib.request.urlopen(req, timeout=15) as resp:
+                  return json.loads(resp.read().decode("utf-8"))
+
+          share_id = extract_share_id(share_raw)
+          api_base = resolve_api_base(share_id)
+          share = get_json(f"{api_base}/share/{share_id}")
+          token = share["token"]
+          website_id = share["websiteId"]
+
+          end_ms = int(time.time() * 1000)
+          start_ms = end_ms - 90 * 86_400_000
+          qs = urllib.parse.urlencode({
+              "startAt": start_ms,
+              "endAt": end_ms,
+              "unit": "day",
+              "type": "path",
+              "limit": 100,
+          })
+          rows = get_json(
+              f"{api_base}/websites/{website_id}/metrics?{qs}",
+              {"x-umami-share-token": token, "x-umami-share-context": "1"},
+          )
+
+          counts = {}
+          for row in rows if isinstance(rows, list) else []:
+              path = str(row.get("x") or "").split("?", 1)[0].split("#", 1)[0].strip()
+              if not path.startswith("/writing/") or path == "/writing/":
+                  continue
+              if not path.endswith("/"):
+                  path += "/"
+              views = int(row.get("y", 0) or 0)
+              if views > 0:
+                  counts[path] = counts.get(path, 0) + views
+
+          os.makedirs("_data", exist_ok=True)
+          lines = ["# Auto-updated daily from Umami Cloud page analytics (90-day window)"]
+          for path, views in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])):
+              lines.append(f'"{path}": {views}')
+          with open("_data/popularity.yml", "w", encoding="utf-8") as fh:
+              fh.write("\n".join(lines) + "\n")
+          print(f"Wrote {len(counts)} post popularity entries.")
+          PY
+
+      - name: Commit and push if ranking changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet _data/popularity.yml; then
+            git add _data/popularity.yml
+            git commit -m "Update blog post popularity from Umami analytics"
+            git push
+          else
+            echo "Popularity unchanged; skipping push."
+          fi
