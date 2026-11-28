@@ -103,6 +103,8 @@
   document.addEventListener('click', function (e) {
     var btn = e.target && e.target.closest ? e.target.closest('.sort-btn[data-sort]') : null;
     if (!btn) return;
+    if (btn.getAttribute('aria-pressed') === 'true') return;
+
     var mode = btn.getAttribute('data-sort');
     var group = btn.closest('.sort-toggle');
     var section = btn.closest('section');
@@ -113,16 +115,53 @@
       b.setAttribute('aria-pressed', String(b === btn));
     });
 
-    var items = Array.prototype.slice.call(list.querySelectorAll('.post-item'));
-    items.sort(function (a, b) {
+    var sortEvent;
+    if (typeof window.CustomEvent === 'function') {
+      sortEvent = new CustomEvent('sortchange', { detail: { button: btn } });
+    } else {
+      sortEvent = document.createEvent('CustomEvent');
+      sortEvent.initCustomEvent('sortchange', false, false, { button: btn });
+    }
+    group.dispatchEvent(sortEvent);
+
+    var currentItems = Array.prototype.slice.call(list.querySelectorAll('.post-item'));
+    var items = currentItems.slice().sort(function (a, b) {
       if (mode === 'recent') {
         return Number(b.getAttribute('data-timestamp') || 0) - Number(a.getAttribute('data-timestamp') || 0);
       }
       return Number(a.getAttribute('data-rank-popular') || 0) - Number(b.getAttribute('data-rank-popular') || 0);
     });
-    items.forEach(function (item) {
-      list.appendChild(item);
+
+    var orderChanged = items.some(function (item, idx) {
+      return item !== currentItems[idx];
     });
+
+    list.__sortSeq = (list.__sortSeq || 0) + 1;
+    var seq = list.__sortSeq;
+    var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (!orderChanged || reducedMotion) {
+      list.classList.remove('is-swapping');
+      if (orderChanged) {
+        items.forEach(function (item) {
+          list.appendChild(item);
+        });
+      }
+    } else {
+      list.classList.add('is-swapping');
+      setTimeout(function () {
+        if (list.__sortSeq !== seq) return;
+        items.forEach(function (item) {
+          list.appendChild(item);
+        });
+        requestAnimationFrame(function () {
+          if (list.__sortSeq === seq) {
+            list.classList.remove('is-swapping');
+          }
+        });
+      }, 90);
+    }
+
     announce('Sorted writing by ' + mode);
   });
 })();
