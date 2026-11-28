@@ -46,6 +46,24 @@
     });
   }
 
+  // Sync PNG favicon with OS tab chrome theme
+  var faviconEl = document.getElementById('site-favicon');
+  if (faviconEl && window.matchMedia) {
+    var systemDarkMQ = window.matchMedia('(prefers-color-scheme: dark)');
+    var syncFavicon = function () {
+      faviconEl.setAttribute(
+        'href',
+        systemDarkMQ.matches
+          ? '/assets/img/favicon-dark-32.png?v=3'
+          : '/assets/img/favicon-light-32.png?v=3'
+      );
+    };
+    syncFavicon();
+    if (systemDarkMQ.addEventListener) {
+      systemDarkMQ.addEventListener('change', syncFavicon);
+    }
+  }
+
   // Zero-Shift Email Copy (with scraper-resistant data-* assembly)
   var copyButtons = document.querySelectorAll('.copy-email');
   copyButtons.forEach(function (btn) {
