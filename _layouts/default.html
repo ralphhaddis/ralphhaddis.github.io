@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'{% if page.math %} 'unsafe-inline'{% endif %}; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests;">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cloud.umami.is; style-src 'self'{% if page.math %} 'unsafe-inline'{% endif %}; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloud.umami.is https://gateway.umami.is https://api-gateway.umami.dev; base-uri 'self'; form-action 'none'; upgrade-insecure-requests;">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>{% if page.title %}{{ page.title }} — {{ site.title }}{% else %}{{ site.title }}{% endif %}</title>
   {% seo title=false %}
@@ -13,6 +13,7 @@
   {% if page.math %}
   <link rel="stylesheet" href="{{ '/assets/vendor/katex/katex.min.css' | relative_url }}">
   {% endif %}
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="91d5b9c7-c5fb-4294-9bab-0bb67ff58300" data-domains="ralphhaddis.github.io"></script>
 </head>
 <body class="layout-{{ page.layout | default: 'default' }}">
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -44,14 +45,15 @@
           <li><a href="{{ '/' | relative_url }}" data-rail-link{% if page.url == '/' %} aria-current="page"{% endif %}><span class="nav-text">Home</span></a></li>
           <li><a href="{{ '/writing/' | relative_url }}" data-rail-link{% if page.url == '/writing/' %} aria-current="page"{% endif %}><span class="nav-text">Writing</span></a></li>
           <li><a href="{{ '/cv/' | relative_url }}" data-rail-link{% if page.url == '/cv/' %} aria-current="page"{% endif %}><span class="nav-text">CV</span></a></li>
-          <li><a href="{{ site.author.linkedin }}" target="_blank" rel="noopener noreferrer" class="nav-linkedin"><svg class="nav-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M3.5 5.5H1.2v8.3h2.3V5.5zM2.35 1.8a1.35 1.35 0 1 0 0 2.7 1.35 1.35 0 0 0 0-2.7zM14.8 9.1c0-2.5-1.3-3.8-3.2-3.8-1.4 0-2.1.8-2.5 1.4V5.5H6.9v8.3h2.3V9.5c0-1.1.4-2 1.6-2 1.1 0 1.7.8 1.7 2v4.3h2.3V9.1z"/></svg>LinkedIn <span class="ext" aria-hidden="true">&#8599;</span></a></li>
-          <li><a href="{{ site.author.github }}" target="_blank" rel="noopener noreferrer">GitHub <span class="ext" aria-hidden="true">&#8599;</span></a></li>
+          <li><a href="{{ site.author.linkedin }}" target="_blank" rel="noopener noreferrer" class="nav-linkedin" data-umami-event="linkedin-click"><svg class="nav-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M3.5 5.5H1.2v8.3h2.3V5.5zM2.35 1.8a1.35 1.35 0 1 0 0 2.7 1.35 1.35 0 0 0 0-2.7zM14.8 9.1c0-2.5-1.3-3.8-3.2-3.8-1.4 0-2.1.8-2.5 1.4V5.5H6.9v8.3h2.3V9.5c0-1.1.4-2 1.6-2 1.1 0 1.7.8 1.7 2v4.3h2.3V9.1z"/></svg>LinkedIn <span class="ext" aria-hidden="true">&#8599;</span></a></li>
+          <li><a href="{{ site.author.github }}" target="_blank" rel="noopener noreferrer" data-umami-event="github-click">GitHub <span class="ext" aria-hidden="true">&#8599;</span></a></li>
           <li>
             <button
               type="button"
               class="link-button copy-email"
               data-u="{{ site.author.email_user }}"
               data-d="{{ site.author.email_domain }}"
+              data-umami-event="email-copy"
               aria-label="Copy email address">
               <span class="copy-label">Email</span>
             </button>
