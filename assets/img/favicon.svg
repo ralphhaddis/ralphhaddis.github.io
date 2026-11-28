@@ -1,20 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <defs>
-    <clipPath id="card-clip">
-      <rect x="1" y="1" width="62" height="62" rx="13"/>
-    </clipPath>
-  </defs>
-  <style>
-    .bg { fill: #FAF9F6; stroke: #E2DFD7; }
-    .bar { fill: #B4232A; }
-    .mono { fill: #161614; }
-    @media (prefers-color-scheme: dark) {
-      .bg { fill: #151513; stroke: #2C2B27; }
-      .bar { fill: #D67A7A; }
-      .mono { fill: #ECEAE4; }
-    }
-  </style>
-  <rect class="bg" x="1" y="1" width="62" height="62" rx="13" stroke-width="2"/>
-  <rect class="bar" x="0" y="0" width="64" height="7" clip-path="url(#card-clip)"/>
-  <text class="mono" x="32" y="46" text-anchor="middle" font-family="Georgia, 'Iowan Old Style', serif" font-size="29" font-weight="500" letter-spacing="-1">RH</text>
+  <rect width="64" height="64" fill="#B4232A"/>
+  <text x="32" y="43" text-anchor="middle" fill="#FAF9F6" font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif" font-size="31" font-weight="500" letter-spacing="-1">RH</text>
 </svg>
