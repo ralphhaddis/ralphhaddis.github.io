@@ -10,8 +10,11 @@
   {% feed_meta %}
   <script src="{{ '/assets/js/theme-init.js' | relative_url }}"></script>
   <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
-  <link rel="icon" type="image/svg+xml" href="{{ '/assets/img/favicon.svg' | relative_url }}">
-  <link rel="apple-touch-icon" sizes="180x180" href="{{ '/assets/img/apple-touch-icon.png' | relative_url }}">
+  <link rel="icon" href="{{ '/favicon.ico?v=2' | relative_url }}" sizes="32x32">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ '/assets/img/favicon-light-32.png?v=2' | relative_url }}" media="(prefers-color-scheme: light)">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ '/assets/img/favicon-dark-32.png?v=2' | relative_url }}" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="{{ '/assets/img/favicon.svg?v=2' | relative_url }}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ '/assets/img/apple-touch-icon.png?v=2' | relative_url }}">
   {% if page.math %}
   <link rel="stylesheet" href="{{ '/assets/vendor/katex/katex.min.css' | relative_url }}">
   {% endif %}
