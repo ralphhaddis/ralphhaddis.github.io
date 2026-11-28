@@ -54,8 +54,8 @@
       faviconEl.setAttribute(
         'href',
         systemDarkMQ.matches
-          ? '/assets/img/favicon-dark-32.png?v=3'
-          : '/assets/img/favicon-light-32.png?v=3'
+          ? '/assets/img/favicon-dark-32.png?v=4'
+          : '/assets/img/favicon-light-32.png?v=4'
       );
     };
     syncFavicon();
