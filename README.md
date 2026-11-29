@@ -1,59 +1,37 @@
 # Ralph Haddis — Personal Website
 
-Minimal, editorial personal website built for **GitHub Pages (Jekyll)** with zero external CDN dependencies and a strict Content Security Policy.
+Minimal, editorial personal website for [ralphhaddis.github.io](https://ralphhaddis.github.io), built on **GitHub Pages (Jekyll)** with zero external CDN dependencies and a strict Content Security Policy.
 
-## Before Publishing to GitHub Pages
+## Repository Layout
 
-1. **Update `_config.yml`:** Set `url`, `linkedin`, `github`, `email_user`, and `email_domain` to your real values.
-2. **Add your CV PDF:** Place your CV at `assets/cv.pdf`. Before committing to a public repo, strip PDF metadata (local usernames/paths) with `exiftool -all= assets/cv.pdf` or `qpdf --linearize`, and omit sensitive personal details (home address/phone).
-3. **Update `cv.md`:** Replace the placeholder Education/Experience entries with your own.
-4. **Create the repository:** Push this folder to a public GitHub repo named `<your-username>.github.io` and enable **Settings → Pages → Source: `main`**.
+- `_layouts/`, `_includes/` — Shared page shell, post layout, Tufte sidenotes, and captioned figures
+- `_posts/` — Essays and technical notes (Markdown + self-hosted KaTeX math)
+- `_data/popularity.yml` — Post view counts synced daily by `.github/workflows/sync-popularity.yml`
+- `assets/css/`, `assets/js/` — Editorial styles, theme toggle, liquid pill navigation, and sidenotes
+- `assets/img/icons/` — Standardized square dark favicon set (`favicon-32.png`, `favicon-64.png`, `apple-touch-icon.png`, `favicon.svg`)
+- `assets/img/posts/` — Images and SVG diagrams embedded in posts
+- `assets/img/portrait.jpg` — Sidebar portrait
+- `assets/cv.pdf` — Automatically synced from the private `ralphhaddis/cv` repository
 
 ## Writing New Posts
 
-Add a Markdown file to `_posts/YYYY-MM-DD-your-title.md`:
+Add a Markdown file at `_posts/YYYY-MM-DD-your-title.md`:
 
 ```markdown
 ---
 layout: post
 title: "Your Post Title"
 date: 2026-12-01
-summary: "Optional one-line summary shown on the home page."
-repo: "https://github.com/ralphhaddis/your-repo" # Optional: adds a GitHub repo button at the top of the post
+summary: "Optional one-line summary shown on the home and writing pages."
+repo: "https://github.com/ralphhaddis/your-repo" # Optional GitHub link
 ---
 
-Your content here. Standard Markdown footnotes[^1] automatically render as margin sidenotes on desktop.
+Your content here. Standard Markdown footnotes[^1] render as margin sidenotes on desktop.
 
 [^1]: Sidenote text.
 ```
 
-### Adding Images & Diagrams to Posts
+### Images, Diagrams & Math
 
-Save images or SVG diagrams inside `assets/img/`. You can embed them with standard Markdown:
-
-```markdown
-![Description of image](/assets/img/photo.jpg)
-```
-
-Or use the built-in captioned figure include (set `diagram=true` to keep light-background plots/SVGs legible in dark mode):
-
-```liquid
-{% include figure.html src="/assets/img/pipeline-diagram.svg" alt="Diagram description" caption="Figure 1: Caption text." diagram=true %}
-```
-
-### Writing LaTeX Math
-
-To enable self-hosted KaTeX on a post, add `math: true` to its front matter:
-
-```yaml
----
-layout: post
-title: "Your Math Post"
-date: 2026-12-01
-math: true
----
-```
-
-Use `$ ... $` or `\\( ... \\)` for inline math, and `$$ ... $$` or `\\[ ... \\]` for display equations.
-
-> **Note:** Inside single `$ ... $`, Kramdown parses paired underscores (`a_1 + a_2`) as italics unless escaped (`a\_1 + a\_2`) or wrapped in `\\( ... \\)`.
+- Save post images/diagrams in `assets/img/posts/` and embed via `{% include figure.html src="/assets/img/posts/diagram.svg" alt="..." caption="..." diagram=true %}` (use `diagram=true` for light-background plots/SVGs, `tint=true` for page header tint).
+- Add `math: true` in front matter to enable self-hosted KaTeX (`$ ... $` inline, `$$ ... $$` display; escape paired underscores `a\_1 + a\_2` or use `\\( ... \\)`).

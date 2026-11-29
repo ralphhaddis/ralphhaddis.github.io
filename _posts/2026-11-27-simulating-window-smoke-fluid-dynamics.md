@@ -7,7 +7,7 @@ math: true
 repo: "https://github.com/ralphhaddis/smoke-window-sim"
 ---
 
-{% include figure.html src="/assets/img/smoke-window-sim.png" alt="3D smoke plume flowing through a window with airflow cross-sections and velocity arrows" caption="A screenshot of the web-UI for the simulator" tint=true %}
+{% include figure.html src="/assets/img/posts/smoke-window-sim.png" alt="3D smoke plume flowing through a window with airflow cross-sections and velocity arrows" caption="A screenshot of the web-UI for the simulator" tint=true %}
 
 Watching smoke flow into and out of a window got me thinking about how fluids behave in this situation. I am taking a computational physics module at university, learning the fundamentals of turning differential equations into simulations, so I thought it would be interesting to combine what I am learning with AI to simulate the dynamics of the situation.
 

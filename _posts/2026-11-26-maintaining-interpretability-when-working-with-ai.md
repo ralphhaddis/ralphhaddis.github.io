@@ -5,7 +5,7 @@ date: 2026-11-26
 summary: "Why translating messy real-world problems into verifiable ones—and keeping your own understanding intact—matters as AI tools get smarter."
 ---
 
-{% include figure.html src="/assets/img/hexagonal-orchard-n5.svg" alt="Hexagonal orchard of order n = 5 showing 60 visible points, 30 hidden points blocked along lines of sight, and the centre point" caption="Hexagonal Orchard for order n = 5" diagram=true %}
+{% include figure.html src="/assets/img/posts/hexagonal-orchard-n5.svg" alt="Hexagonal orchard of order n = 5 showing 60 visible points, 30 hidden points blocked along lines of sight, and the centre point" caption="Hexagonal Orchard for order n = 5" diagram=true %}
 
 A couple of weeks ago, Levent Alpöge at Anthropic announced that he’d found a proof of the Riemann hypothesis working with Claude. Frontier labs have been tackling research-level maths with Lean for a while, so this didn’t come from nowhere, but I don’t think many of us expected it so soon.
 

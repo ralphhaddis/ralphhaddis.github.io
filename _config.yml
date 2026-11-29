@@ -28,9 +28,6 @@ plugins:
   - jekyll-seo-tag
 
 exclude:
-  - _preview
-  - IMG_3917.jpeg
-  - cv_current.docx
   - Gemfile
   - Gemfile.lock
   - README.md
