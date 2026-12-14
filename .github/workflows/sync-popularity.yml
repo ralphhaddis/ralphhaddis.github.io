@@ -114,9 +114,26 @@ jobs:
               print("No post views recorded yet; keeping existing _data/popularity.yml.")
               raise SystemExit(0)
 
+          sorted_items = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
+          new_order = [path for path, _ in sorted_items]
+
+          if os.path.exists("_data/popularity.yml"):
+              old_order = []
+              with open("_data/popularity.yml", "r", encoding="utf-8") as fh:
+                  for raw_line in fh:
+                      line = raw_line.strip()
+                      if not line or line.startswith("#") or ":" not in line:
+                          continue
+                      key_part = line.rsplit(":", 1)[0].strip().strip('"').strip("'")
+                      if key_part:
+                          old_order.append(key_part)
+              if old_order == new_order:
+                  print("Post popularity ranking unchanged; keeping existing _data/popularity.yml.")
+                  raise SystemExit(0)
+
           os.makedirs("_data", exist_ok=True)
           lines = ["# Auto-updated daily from Umami page analytics (90-day window)"]
-          for path, views in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])):
+          for path, views in sorted_items:
               lines.append(f'"{path}": {views}')
           with open("_data/popularity.yml", "w", encoding="utf-8") as fh:
               fh.write("\n".join(lines) + "\n")

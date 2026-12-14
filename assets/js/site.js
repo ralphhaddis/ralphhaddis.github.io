@@ -146,4 +146,74 @@
 
     announce('Sorted writing by ' + mode);
   });
+
+  // Bounded same-origin asset recovery for transient Safari/CDN drops
+  function isSameOriginHttpUrl(rawUrl) {
+    if (!rawUrl || rawUrl.indexOf('data:') === 0) return null;
+    try {
+      var parsed = new URL(rawUrl, window.location.origin);
+      if (parsed.origin !== window.location.origin) return null;
+      return parsed;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function recoverStylesheet() {
+    var link = document.querySelector('link[data-main-stylesheet]');
+    if (!link || link.dataset.retried) return;
+    var bgValue = getComputedStyle(root).getPropertyValue('--bg').trim();
+    if (bgValue !== '') return;
+
+    var parsed = isSameOriginHttpUrl(link.getAttribute('href') || link.href);
+    if (!parsed) return;
+
+    link.dataset.retried = '1';
+    var retryLink = document.createElement('link');
+    retryLink.rel = 'stylesheet';
+    retryLink.href = parsed.pathname + (parsed.search ? parsed.search + '&' : '?') + 'retry=' + Date.now();
+    document.head.appendChild(retryLink);
+  }
+
+  if (document.readyState === 'complete') {
+    recoverStylesheet();
+  } else {
+    window.addEventListener('load', recoverStylesheet, { once: true });
+  }
+
+  var IMG_RETRY_DELAYS = [350, 1200];
+
+  function scheduleImageRetry(img) {
+    if (!img || img.tagName !== 'IMG') return;
+    var rawSrc = img.getAttribute('src') || img.src;
+    var parsed = isSameOriginHttpUrl(rawSrc);
+    if (!parsed) return;
+
+    var attempts = Number(img.dataset.retryCount || 0);
+    if (attempts >= IMG_RETRY_DELAYS.length || img.dataset.retryPending === '1') return;
+
+    img.dataset.retryPending = '1';
+    var delay = IMG_RETRY_DELAYS[attempts];
+    setTimeout(function () {
+      img.dataset.retryPending = '0';
+      if (img.complete && img.naturalWidth > 0) return;
+
+      var nextAttempt = attempts + 1;
+      img.dataset.retryCount = String(nextAttempt);
+      parsed.searchParams.set('retry', String(Date.now()) + '-' + nextAttempt);
+      img.src = parsed.pathname + parsed.search + parsed.hash;
+    }, delay);
+  }
+
+  document.addEventListener('error', function (e) {
+    if (e.target && e.target.tagName === 'IMG') {
+      scheduleImageRetry(e.target);
+    }
+  }, true);
+
+  document.querySelectorAll('img').forEach(function (img) {
+    if (img.complete && img.naturalWidth === 0) {
+      scheduleImageRetry(img);
+    }
+  });
 })();

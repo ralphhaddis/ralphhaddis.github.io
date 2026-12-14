@@ -8,8 +8,10 @@
   <title>{% if page.title %}{{ page.title }} — {{ site.title }}{% else %}{{ site.title }}{% endif %}</title>
   {% seo title=false %}
   {% feed_meta %}
-  <script src="{{ '/assets/js/theme-init.js' | relative_url }}"></script>
-  <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
+  {% assign build_ts = site.time | date: "%s" %}
+  {% assign asset_v = site.github.build_revision | default: build_ts | slice: 0, 12 %}
+  <script src="{{ '/assets/js/theme-init.js' | relative_url }}?v={{ asset_v }}"></script>
+  <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}?v={{ asset_v }}" data-main-stylesheet>
   <link rel="icon" href="{{ '/favicon.ico?v=6' | relative_url }}" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="{{ '/assets/img/icons/favicon-32.png?v=6' | relative_url }}">
   <link rel="icon" type="image/png" sizes="64x64" href="{{ '/assets/img/icons/favicon-64.png?v=6' | relative_url }}">
@@ -29,7 +31,7 @@
         {% if site.author.portrait %}
         <figure class="portrait-frame">
           <img
-            src="{{ site.author.portrait | relative_url }}"
+            src="{{ site.author.portrait | relative_url }}?v={{ asset_v }}"
             alt="Portrait of {{ site.author.name }}"
             width="104"
             height="120"
@@ -94,18 +96,18 @@
 
   <span class="sr-only" id="live-status" role="status" aria-live="polite"></span>
 
-  <script src="{{ '/assets/js/site.js' | relative_url }}" defer></script>
+  <script src="{{ '/assets/js/site.js' | relative_url }}?v={{ asset_v }}" defer></script>
   {% if page.use_rail %}
-  <script src="{{ '/assets/js/nav-liquid.js' | relative_url }}" defer></script>
+  <script src="{{ '/assets/js/nav-liquid.js' | relative_url }}?v={{ asset_v }}" defer></script>
   {% endif %}
   {% if page.layout == 'post' %}
-  <script src="{{ '/assets/js/sidenotes.js' | relative_url }}" defer></script>
-  <script src="{{ '/assets/js/post-tint.js' | relative_url }}" defer></script>
+  <script src="{{ '/assets/js/sidenotes.js' | relative_url }}?v={{ asset_v }}" defer></script>
+  <script src="{{ '/assets/js/post-tint.js' | relative_url }}?v={{ asset_v }}" defer></script>
   {% endif %}
   {% if page.math %}
   <script src="{{ '/assets/vendor/katex/katex.min.js' | relative_url }}" defer></script>
   <script src="{{ '/assets/vendor/katex/contrib/auto-render.min.js' | relative_url }}" defer></script>
-  <script src="{{ '/assets/js/math-init.js' | relative_url }}" defer></script>
+  <script src="{{ '/assets/js/math-init.js' | relative_url }}?v={{ asset_v }}" defer></script>
   {% endif %}
 </body>
 </html>
