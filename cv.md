@@ -49,7 +49,7 @@ use_rail: true
 
   <h3>Education</h3>
   <div class="cv-entry">
-    <span class="cv-dates">2023 &ndash; 2027</span>
+    <span class="cv-dates">2023 &ndash; 2028</span>
     <div>
       <p class="cv-role">MSci (Hons) Mathematics and Physics</p>
       <p class="cv-org">University of Bath &mdash; Predicted First-Class Honours</p>
